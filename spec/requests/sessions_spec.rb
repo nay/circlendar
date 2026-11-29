@@ -32,6 +32,17 @@ RSpec.describe "Sessions", type: :request do
               expect(response).to redirect_to(edit_profile_url)
             end
           end
+
+          context "ほかに確認されていないアドレスを持っている場合" do
+            before do
+              user.mail_addresses.create!(address: "pending@example.com")
+            end
+
+            it "確認済みのアドレスでログインしてダッシュボードに移る" do
+              sign_in(user)
+              expect(response).to redirect_to(root_path)
+            end
+          end
         end
 
         context "メールアドレスが確認されていない場合" do
@@ -44,6 +55,19 @@ RSpec.describe "Sessions", type: :request do
             expect(flash[:alert]).to eq I18n.t("sessions.create.unconfirmed")
             get root_path
             expect(response).to redirect_to(new_session_path)
+          end
+
+          context "ほかに確認済みのアドレスを持っている場合" do
+            before do
+              user.mail_addresses.create!(address: "done@example.com", confirmed_at: Time.current)
+            end
+
+            it "確認されていないアドレスではログインせず、メールアドレスの確認を促す" do
+              sign_in(user)
+
+              expect(response).to redirect_to(new_session_path)
+              expect(flash[:alert]).to eq I18n.t("sessions.create.unconfirmed")
+            end
           end
         end
       end
