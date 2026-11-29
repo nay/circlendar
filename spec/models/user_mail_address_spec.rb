@@ -30,30 +30,43 @@ RSpec.describe UserMailAddress, type: :model do
 
         context "パスワードを設定済みのユーザーの場合" do
           context "パスワードが正しい場合" do
-            context "有効で、アドレスが確認済みのユーザーの場合" do
-              let(:user) { create(:user, password: "password123", confirmed_at: Time.current) }
+            context "有効なユーザーの場合" do
+              context "アドレスが確認済みの場合" do
+                let(:user) { create(:user, password: "password123", confirmed_at: Time.current) }
 
-              it "そのアドレスを返し、bcrypt を1回計算する" do
-                expect_bcrypt_once
-                expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to eq mail_address
+                it "そのアドレスを返し、bcrypt を1回計算する" do
+                  expect_bcrypt_once
+                  expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to eq mail_address
+                end
               end
-            end
 
-            context "有効で、アドレスが確認されていないユーザーの場合" do
-              let(:user) { create(:user, :unconfirmed, password: "password123") }
+              context "アドレスが確認されていない場合" do
+                let(:user) { create(:user, :unconfirmed, password: "password123") }
 
-              it "確認されていないそのアドレスを返し、bcrypt を1回計算する" do
-                expect_bcrypt_once
-                expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to eq mail_address
+                it "確認されていないそのアドレスを返し、bcrypt を1回計算する" do
+                  expect_bcrypt_once
+                  expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to eq mail_address
+                end
               end
             end
 
             context "無効化されているユーザーの場合" do
-              let(:user) { create(:user, :disabled, password: "password123") }
+              context "アドレスが確認済みの場合" do
+                let(:user) { create(:user, :disabled, password: "password123", confirmed_at: Time.current) }
 
-              it "nil を返し、bcrypt を1回計算する" do
-                expect_bcrypt_once
-                expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to be_nil
+                it "nil を返し、bcrypt を1回計算する" do
+                  expect_bcrypt_once
+                  expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to be_nil
+                end
+              end
+
+              context "アドレスが確認されていない場合" do
+                let(:user) { create(:user, :disabled, :unconfirmed, password: "password123") }
+
+                it "nil を返し、bcrypt を1回計算する" do
+                  expect_bcrypt_once
+                  expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "password123")).to be_nil
+                end
               end
             end
           end

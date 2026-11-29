@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   has_secure_password validations: false
   has_many :sessions, dependent: :destroy
-  has_many :mail_addresses, class_name: "UserMailAddress", dependent: :destroy, autosave: true
+  has_many :mail_addresses, -> { order(:id) }, class_name: "UserMailAddress", dependent: :destroy, autosave: true
   accepts_nested_attributes_for :mail_addresses, allow_destroy: true, reject_if: ->(attrs) { attrs[:address].blank? && attrs[:id].blank? }
   has_one :member, dependent: :destroy, autosave: true
 
@@ -69,10 +69,6 @@ class User < ApplicationRecord
 
   def confirmed?
     mail_addresses.any?(&:confirmed?)
-  end
-
-  def all_mail_addresses_confirmed?
-    mail_addresses.all?(&:confirmed?)
   end
 
   def provisional?

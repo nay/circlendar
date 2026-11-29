@@ -32,6 +32,20 @@ RSpec.describe "Admin::Users", type: :request do
           get admin_users_path
           expect(response).to have_http_status(:ok)
         end
+
+        context "確認済みのアドレスと、確認されていないアドレスがあるユーザーがいる場合" do
+          before do
+            user = create(:user, :unconfirmed, email_address: "unconfirmed@example.com")
+            user.mail_addresses.create!(address: "confirmed@example.com", confirmed_at: Time.current)
+          end
+
+          it "そのユーザーのアドレスをすべて表示し、確認されていないアドレスにだけ印を付ける" do
+            get admin_users_path
+
+            address_lines = Nokogiri::HTML(response.body).css("li li").map { |li| li.text.squish }
+            expect(address_lines).to include("unconfirmed@example.com #{I18n.t("admin.users.index.unconfirmed_mail_address")}", "confirmed@example.com")
+          end
+        end
       end
 
       context "メールアドレスで検索した場合" do
@@ -57,30 +71,6 @@ RSpec.describe "Admin::Users", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("対象のユーザー")
-      end
-
-      context "すべてのアドレスが確認済みの場合" do
-        before do
-          user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
-        end
-
-        it "確認待ちのバッジを表示しない" do
-          get admin_user_path(user)
-          expect(response.body).not_to include("確認待ち")
-        end
-      end
-
-      context "確認済みのアドレスと、確認されていないアドレスがある場合" do
-        let(:user) { create(:user, :unconfirmed) }
-
-        before do
-          user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
-        end
-
-        it "確認待ちのバッジを表示する" do
-          get admin_user_path(user)
-          expect(response.body).to include("確認待ち")
-        end
       end
     end
 

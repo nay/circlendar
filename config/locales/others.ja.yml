@@ -158,3 +158,8 @@ ja:
       subject: "件名"
       body: "本文"
       default: "デフォルトにする"
+
+  admin:
+    users:
+      index:
+        unconfirmed_mail_address: "（未確認）"
