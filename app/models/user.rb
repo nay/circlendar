@@ -71,6 +71,10 @@ class User < ApplicationRecord
     mail_addresses.any?(&:confirmed?)
   end
 
+  def all_mail_addresses_confirmed?
+    mail_addresses.all?(&:confirmed?)
+  end
+
   def provisional?
     prov = read_attribute(:provisional)
     prov.nil? ? password_digest.blank? : prov

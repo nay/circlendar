@@ -29,6 +29,40 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "#all_mail_addresses_confirmed?" do
+    context "すべてのアドレスが確認済みの場合" do
+      let(:user) { create(:user) }
+
+      before do
+        user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
+      end
+
+      it "true を返す" do
+        expect(user.all_mail_addresses_confirmed?).to be true
+      end
+    end
+
+    context "確認済みのアドレスと、確認されていないアドレスがある場合" do
+      let(:user) { create(:user, :unconfirmed) }
+
+      before do
+        user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
+      end
+
+      it "false を返す" do
+        expect(user.all_mail_addresses_confirmed?).to be false
+      end
+    end
+
+    context "どのアドレスも確認されていない場合" do
+      let(:user) { create(:user, :unconfirmed) }
+
+      it "false を返す" do
+        expect(user.all_mail_addresses_confirmed?).to be false
+      end
+    end
+  end
+
   describe "#provisional?" do
     subject { build(:user, password: password, provisional: provisional) }
 

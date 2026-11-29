@@ -2,7 +2,7 @@ class Admin::UsersController < Admin::BaseController
   before_action :set_user, only: %i[show edit update destroy]
 
   def index
-    collection = User.ordered.includes(:member)
+    collection = User.ordered.includes(:member, :mail_addresses)
     collection = collection.having_email_like(params[:q]) if params[:q].present?
     @pagy, @users = pagy(:offset, collection, limit: 10)
   end

@@ -58,6 +58,30 @@ RSpec.describe "Admin::Users", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("対象のユーザー")
       end
+
+      context "すべてのアドレスが確認済みの場合" do
+        before do
+          user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
+        end
+
+        it "確認待ちのバッジを表示しない" do
+          get admin_user_path(user)
+          expect(response.body).not_to include("確認待ち")
+        end
+      end
+
+      context "確認済みのアドレスと、確認されていないアドレスがある場合" do
+        let(:user) { create(:user, :unconfirmed) }
+
+        before do
+          user.mail_addresses.create!(address: "second@example.com", confirmed_at: Time.current)
+        end
+
+        it "確認待ちのバッジを表示する" do
+          get admin_user_path(user)
+          expect(response.body).to include("確認待ち")
+        end
+      end
     end
 
     describe "GET /admin/users/new" do
