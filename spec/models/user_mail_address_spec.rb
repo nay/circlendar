@@ -8,12 +8,22 @@ RSpec.describe UserMailAddress, type: :model do
     end
 
     context "パスワードが空の場合" do
-      let!(:mail_address) { create(:user, password: "password123").mail_addresses.first } # ユーザーを作るときの bcrypt を数えないよう、先に作っておく
+      let!(:mail_address) { create(:user).mail_addresses.first } # ユーザーを作るときの bcrypt を数えないよう、先に作っておく
 
       it "アドレスの有無によらず nil を返し、bcrypt を計算しない" do
         expect(BCrypt::Engine).not_to receive(:hash_secret)
         expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "")).to be_nil
         expect(UserMailAddress.find_with_correct_password(address: "nobody@example.com", password: "")).to be_nil
+      end
+    end
+
+    context "パスワードが空白だけの場合" do
+      let!(:mail_address) { user.mail_addresses.first } # ユーザーを作るときの bcrypt を数えないよう、先に作っておく
+      let(:user) { create(:user).tap { |u| u.update!(password: "   ") } }
+
+      it "空白も文字として照合し、正しければそのアドレスを返す" do
+        expect_bcrypt_once
+        expect(UserMailAddress.find_with_correct_password(address: mail_address.address, password: "   ")).to eq mail_address
       end
     end
 
@@ -32,7 +42,7 @@ RSpec.describe UserMailAddress, type: :model do
           context "パスワードが正しい場合" do
             context "有効なユーザーの場合" do
               context "アドレスが確認済みの場合" do
-                let(:user) { create(:user, password: "password123", confirmed_at: Time.current) }
+                let(:user) { create(:user, password: "password123") }
 
                 it "そのアドレスを返し、bcrypt を1回計算する" do
                   expect_bcrypt_once
@@ -52,7 +62,7 @@ RSpec.describe UserMailAddress, type: :model do
 
             context "無効化されているユーザーの場合" do
               context "アドレスが確認済みの場合" do
-                let(:user) { create(:user, :disabled, password: "password123", confirmed_at: Time.current) }
+                let(:user) { create(:user, :disabled, password: "password123") }
 
                 it "nil を返し、bcrypt を1回計算する" do
                   expect_bcrypt_once

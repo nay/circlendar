@@ -35,15 +35,17 @@ RSpec.describe "Admin::Users", type: :request do
 
         context "確認済みのアドレスと、確認されていないアドレスがあるユーザーがいる場合" do
           before do
-            user = create(:user, :unconfirmed, email_address: "unconfirmed@example.com")
-            user.mail_addresses.create!(address: "confirmed@example.com", confirmed_at: Time.current)
+            user = create(:user, :unconfirmed, email_address: "pending@example.com")
+            user.mail_addresses.create!(address: "done@example.com", confirmed_at: Time.current)
           end
 
           it "そのユーザーのアドレスをすべて表示し、確認されていないアドレスにだけ印を付ける" do
             get admin_users_path
 
-            address_lines = Nokogiri::HTML(response.body).css("li li").map { |li| li.text.squish }
-            expect(address_lines).to include("unconfirmed@example.com #{I18n.t("admin.users.index.unconfirmed_mail_address")}", "confirmed@example.com")
+            page_text = Nokogiri::HTML(response.body).text.squish
+            mark = I18n.t("admin.users.index.unconfirmed_mail_address")
+            expect(page_text).to include("pending@example.com #{mark}", "done@example.com")
+            expect(page_text).not_to include("done@example.com #{mark}")
           end
         end
       end
