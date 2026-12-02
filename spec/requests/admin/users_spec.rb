@@ -32,6 +32,22 @@ RSpec.describe "Admin::Users", type: :request do
           get admin_users_path
           expect(response).to have_http_status(:ok)
         end
+
+        context "確認済みのアドレスと、確認されていないアドレスがあるユーザーがいる場合" do
+          before do
+            user = create(:user, :unconfirmed, email_address: "pending@example.com")
+            user.mail_addresses.create!(address: "done@example.com", confirmed_at: Time.current)
+          end
+
+          it "そのユーザーのアドレスをすべて表示し、確認されていないアドレスにだけ印を付ける" do
+            get admin_users_path
+
+            page_text = Nokogiri::HTML(response.body).text.squish
+            mark = I18n.t("admin.users.index.unconfirmed_mail_address")
+            expect(page_text).to include("pending@example.com #{mark}", "done@example.com")
+            expect(page_text).not_to include("done@example.com #{mark}")
+          end
+        end
       end
 
       context "メールアドレスで検索した場合" do
