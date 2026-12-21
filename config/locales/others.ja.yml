@@ -159,6 +159,14 @@ ja:
       body: "本文"
       default: "デフォルトにする"
 
+  comments:
+    board:
+      after_party_only: "アフターのみ"
+      empty: "まだコメントはありません"
+      placeholder: "連絡事項や一言をどうぞ"
+      submit: "投稿"
+      unanswered: "未回答"
+
   admin:
     users:
       index:

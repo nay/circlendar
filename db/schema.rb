@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_03_25_223106) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_001536) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -76,6 +76,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_25_223106) do
     t.datetime "updated_at", null: false
     t.index ["event_id"], name: "index_attendances_on_event_id"
     t.index ["player_id"], name: "index_attendances_on_player_id"
+  end
+
+  create_table "comments", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.bigint "member_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_comments_on_event_id"
+    t.index ["member_id"], name: "index_comments_on_member_id"
   end
 
   create_table "event_announcements", force: :cascade do |t|
@@ -174,6 +184,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_03_25_223106) do
   add_foreign_key "announcements", "announcement_templates"
   add_foreign_key "attendances", "events"
   add_foreign_key "attendances", "players"
+  add_foreign_key "comments", "events"
+  add_foreign_key "comments", "players", column: "member_id"
   add_foreign_key "event_announcements", "announcements"
   add_foreign_key "event_announcements", "events"
   add_foreign_key "events", "venues"
