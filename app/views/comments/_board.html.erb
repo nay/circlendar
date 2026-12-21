@@ -2,7 +2,7 @@
 <% attendances = Attendance.where(event: event).index_by(&:player_id) %>
 <div id="comments" class="mt-8">
   <h2 class="text-lg font-medium text-gray-900 mb-4"><%= Comment.model_name.human %></h2>
-  <% comments = event.comments.includes(:member).chronological %>
+  <% comments = event.comments.includes(:member).chronological.load %>
   <% if comments.any? %>
     <div class="space-y-3">
       <% comments.each do |comment| %>

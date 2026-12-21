@@ -23,12 +23,12 @@ RSpec.describe "Comments", type: :request do
       end
 
       context "コメントを入力した場合" do
-        it "自分のコメントとして記録し、出欠回答の画面のコメント一覧に移る" do
+        it "自分のコメントとして記録し、出欠の画面の、投稿したコメントの位置に移る" do
           expect {
             post event_comments_path(event), params: params
           }.to change(Comment, :count).by(1)
 
-          expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comments"))
+          expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comment_#{Comment.last.id}"))
           expect(Comment.last).to have_attributes(event: event, member: user.member, body: "少し遅れます")
         end
       end
@@ -36,7 +36,7 @@ RSpec.describe "Comments", type: :request do
       context "コメントが空の場合" do
         let(:params) { { comment: { body: "" } } }
 
-        it "コメントを記録せず、出欠回答の画面の先頭に移ってエラーを伝える" do
+        it "コメントを記録せず、出欠の画面の先頭に移ってエラーを伝える" do
           expect {
             post event_comments_path(event), params: params
           }.not_to change(Comment, :count)
@@ -49,7 +49,7 @@ RSpec.describe "Comments", type: :request do
       context "コメントが空白と改行だけの場合" do
         let(:params) { { comment: { body: " \n　\n" } } }
 
-        it "コメントを記録せず、出欠回答の画面の先頭に移ってエラーを伝える" do
+        it "コメントを記録せず、出欠の画面の先頭に移ってエラーを伝える" do
           expect {
             post event_comments_path(event), params: params
           }.not_to change(Comment, :count)
