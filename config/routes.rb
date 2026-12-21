@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   # Member attendances
   resources :events, only: [] do
     resource :attendance, only: [ :edit, :update ]
+    resources :comments, only: [ :create ]
   end
 
   # Admin namespace

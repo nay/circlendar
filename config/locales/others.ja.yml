@@ -159,6 +159,16 @@ ja:
       body: "本文"
       default: "デフォルトにする"
 
+  comments:
+    create:
+      success: "コメントを投稿しました"
+    board:
+      title: "コメント"
+      empty: "まだコメントはありません"
+      placeholder: "連絡事項や一言をどうぞ"
+      submit: "投稿"
+      unanswered: "未回答"
+
   admin:
     users:
       index:
