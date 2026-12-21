@@ -1,4 +1,4 @@
-<%# event.attendances を使うと、呼び出し側が組み立てた保存前の回答も混ざり、未回答の人に「保留」の印が出るので、DB から保存済みの回答だけを読むこと %>
+<%# event.attendances を使うと、呼び出し側が組み立てた保存前の回答も混ざり、画面を見ている未回答の本人のコメントに「保留」の印が出るので、DB から保存済みの回答だけを読むこと %>
 <% attendances = Attendance.where(event: event).index_by(&:player_id) %>
 <div id="comments" class="mt-8">
   <h2 class="text-lg font-medium text-gray-900 mb-4"><%= Comment.model_name.human %></h2>
