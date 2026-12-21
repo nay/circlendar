@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Comments", type: :request do
+  include ActionView::RecordIdentifier
+
   let(:user) { create(:user) }
   let(:event) { create(:event) }
 
@@ -28,7 +30,7 @@ RSpec.describe "Comments", type: :request do
             post event_comments_path(event), params: params
           }.to change(Comment, :count).by(1)
 
-          expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comment_#{Comment.last.id}"))
+          expect(response).to redirect_to(edit_event_attendance_path(event, anchor: dom_id(Comment.last)))
           expect(Comment.last).to have_attributes(event: event, member: user.member, body: "少し遅れます")
         end
       end
