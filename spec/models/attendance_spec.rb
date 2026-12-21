@@ -2,24 +2,49 @@ require "rails_helper"
 
 RSpec.describe Attendance, type: :model do
   describe "#after_party_only?" do
-    context "練習に参加しない場合" do
+    let(:attendance) { build(:attendance, status: status, after_party: after_party) }
+
+    context "練習に不参加と回答している場合" do
+      let(:status) { :not_attending }
+
       context "アフターに参加する場合" do
-        it "練習が不参加でも保留でも、true を返す" do
-          expect(build(:attendance, status: :not_attending, after_party: :attending)).to be_after_party_only
-          expect(build(:attendance, status: :undecided, after_party: :attending)).to be_after_party_only
+        let(:after_party) { :attending }
+
+        it "true を返す" do
+          expect(attendance).to be_after_party_only
         end
       end
 
       context "アフターに参加しない場合" do
+        let(:after_party) { :not_attending }
+
         it "false を返す" do
-          expect(build(:attendance, status: :not_attending, after_party: :not_attending)).not_to be_after_party_only
+          expect(attendance).not_to be_after_party_only
         end
       end
     end
 
-    context "練習に参加する場合" do
-      it "アフターに参加しても、false を返す" do
-        expect(build(:attendance, status: :attending, after_party: :attending)).not_to be_after_party_only
+    context "練習を保留と回答している場合" do
+      let(:status) { :undecided }
+
+      context "アフターに参加する場合" do
+        let(:after_party) { :attending }
+
+        it "true を返す" do
+          expect(attendance).to be_after_party_only
+        end
+      end
+    end
+
+    context "練習に参加と回答している場合" do
+      let(:status) { :attending }
+
+      context "アフターに参加する場合" do
+        let(:after_party) { :attending }
+
+        it "false を返す" do
+          expect(attendance).not_to be_after_party_only
+        end
       end
     end
   end

@@ -22,14 +22,16 @@ RSpec.describe "Comments", type: :request do
         sign_in(user)
       end
 
-      it "自分のコメントとして記録し、出欠回答の画面のコメント一覧に移る" do
-        expect {
-          post event_comments_path(event), params: params
-        }.to change(Comment, :count).by(1)
+      context "コメントを入力した場合" do
+        it "自分のコメントとして記録し、出欠回答の画面のコメント一覧に移る" do
+          expect {
+            post event_comments_path(event), params: params
+          }.to change(Comment, :count).by(1)
 
-        expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comments"))
-        expect(flash[:notice]).to eq("コメントを投稿しました")
-        expect(Comment.last).to have_attributes(event: event, member: user.member, body: "少し遅れます")
+          expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comments"))
+          expect(flash[:notice]).to eq("コメントを投稿しました")
+          expect(Comment.last).to have_attributes(event: event, member: user.member, body: "少し遅れます")
+        end
       end
 
       context "コメントが空の場合" do

@@ -30,10 +30,10 @@ RSpec.describe "Attendances", type: :request do
         end
       end
 
-      context "時間をおいて 2 件のコメントが投稿されている場合" do
+      context "投稿日時の古いコメントが、あとから記録されている場合" do
         before do
-          create(:comment, event: event, body: "先のコメント", created_at: 2.hours.ago)
           create(:comment, event: event, body: "後のコメント", created_at: 1.hour.ago)
+          create(:comment, event: event, body: "先のコメント", created_at: 2.hours.ago)
         end
 
         it "コメントを古い順に表示する" do
