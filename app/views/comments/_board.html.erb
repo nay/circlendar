@@ -1,6 +1,6 @@
 <% attendances = event.attendances.index_by(&:player_id) %>
 <div id="comments" class="mt-8">
-  <h2 class="text-lg font-medium text-gray-900 mb-4"><%= t(".title") %></h2>
+  <h2 class="text-lg font-medium text-gray-900 mb-4"><%= Comment.model_name.human %></h2>
   <% comments = event.comments.includes(:member).chronological %>
   <% if comments.any? %>
     <div class="space-y-3">
@@ -9,7 +9,9 @@
         <div id="<%= dom_id(comment) %>" class="bg-white rounded-lg shadow p-4">
           <div class="flex items-center gap-2 mb-1">
             <span class="font-medium text-gray-900"><%= comment.member.name %></span>
-            <% if attendance %>
+            <% if attendance&.after_party_only? %>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-800 border border-dashed border-blue-300"><%= t(".after_party_only") %><span class="ml-1">🍺</span></span>
+            <% elsif attendance %>
               <%
                 badge_class = {
                   "attending" => "bg-blue-100 text-blue-800",

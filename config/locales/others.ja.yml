@@ -161,9 +161,9 @@ ja:
 
   comments:
     create:
-      success: "コメントを投稿しました"
+      success: "%{model}を投稿しました"
     board:
-      title: "コメント"
+      after_party_only: "アフターのみ"
       empty: "まだコメントはありません"
       placeholder: "連絡事項や一言をどうぞ"
       submit: "投稿"

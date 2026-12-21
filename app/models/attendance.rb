@@ -20,4 +20,8 @@ class Attendance < ApplicationRecord
     scope: :event_id,
     message: ->(object, data) { "はすでにこの#{Event.model_name.human}について回答しています" }
   }
+
+  def after_party_only?
+    !attending? && after_party_attending?
+  end
 end

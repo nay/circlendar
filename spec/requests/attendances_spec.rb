@@ -30,16 +30,18 @@ RSpec.describe "Attendances", type: :request do
         end
       end
 
-      context "練習とアフターに参加する人と、まだ回答していない人が、コメントを投稿している場合" do
-        let(:attending_member) { create(:member, name: "練習とアフターに参加する人") }
+      context "不参加と回答してコメントを書いたあとで練習とアフターに参加へ回答を変えた人と、まだ回答していない人が、コメントを投稿している場合" do
+        let(:changed_member) { create(:member, name: "回答を変えた人") }
         let(:unanswered_member) { create(:member, name: "まだ回答していない人") }
+        let(:changed_member_comment) { create(:comment, event: event, member: changed_member, body: "先のコメント", created_at: 2.hours.ago) }
+        let(:unanswered_member_comment) { create(:comment, event: event, member: unanswered_member, body: "後のコメント", created_at: 1.hour.ago) }
 
         before do
-          create(:attendance, event: event, player: attending_member, status: :attending, after_party: :attending)
+          attendance = create(:attendance, event: event, player: changed_member, status: :not_attending, after_party: :not_attending)
+          changed_member_comment
+          unanswered_member_comment
+          attendance.update!(status: :attending, after_party: :attending)
         end
-
-        let!(:attending_member_comment) { create(:comment, event: event, member: attending_member, body: "先のコメント", created_at: 2.hours.ago) }
-        let!(:unanswered_member_comment) { create(:comment, event: event, member: unanswered_member, body: "後のコメント", created_at: 1.hour.ago) }
 
         it "コメントを古い順に表示する" do
           get edit_event_attendance_path(event)
@@ -47,12 +49,28 @@ RSpec.describe "Attendances", type: :request do
           expect(response.body.index("先のコメント")).to be < response.body.index("後のコメント")
         end
 
-        it "名前の横に、その人のいまの参加状況を表示する" do
+        it "名前の横に、コメントを書いたときではなく、いまの参加状況を表示する" do
           get edit_event_attendance_path(event)
 
           page = Capybara.string(response.body)
-          expect(page.find("##{ActionView::RecordIdentifier.dom_id(attending_member_comment)}")).to have_text("練習とアフターに参加する人 参加🍺", normalize_ws: true)
+          expect(page.find("##{ActionView::RecordIdentifier.dom_id(changed_member_comment)}")).to have_text("回答を変えた人 参加🍺", normalize_ws: true)
           expect(page.find("##{ActionView::RecordIdentifier.dom_id(unanswered_member_comment)}")).to have_text("まだ回答していない人 未回答", normalize_ws: true)
+        end
+      end
+
+      context "練習には参加せず、アフターにだけ参加する人が、コメントを投稿している場合" do
+        let(:after_party_only_member) { create(:member, name: "アフターだけ来る人") }
+        let!(:comment) { create(:comment, event: event, member: after_party_only_member) }
+
+        before do
+          create(:attendance, event: event, player: after_party_only_member, status: :not_attending, after_party: :attending)
+        end
+
+        it "名前の横に「アフターのみ」と表示する" do
+          get edit_event_attendance_path(event)
+
+          page = Capybara.string(response.body)
+          expect(page.find("##{ActionView::RecordIdentifier.dom_id(comment)}")).to have_text("アフターだけ来る人 アフターのみ🍺", normalize_ws: true)
         end
       end
     end
