@@ -29,13 +29,25 @@ RSpec.describe "Comments", type: :request do
           }.to change(Comment, :count).by(1)
 
           expect(response).to redirect_to(edit_event_attendance_path(event, anchor: "comments"))
-          expect(flash[:notice]).to eq("コメントを投稿しました")
           expect(Comment.last).to have_attributes(event: event, member: user.member, body: "少し遅れます")
         end
       end
 
       context "コメントが空の場合" do
         let(:params) { { comment: { body: "" } } }
+
+        it "コメントを記録せず、出欠回答の画面の先頭に移ってエラーを伝える" do
+          expect {
+            post event_comments_path(event), params: params
+          }.not_to change(Comment, :count)
+
+          expect(response).to redirect_to(edit_event_attendance_path(event))
+          expect(flash[:alert]).to eq("コメントを入力してください")
+        end
+      end
+
+      context "コメントが空白と改行だけの場合" do
+        let(:params) { { comment: { body: " \n　\n" } } }
 
         it "コメントを記録せず、出欠回答の画面の先頭に移ってエラーを伝える" do
           expect {

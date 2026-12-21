@@ -5,7 +5,7 @@ class CommentsController < ApplicationController
     @comment = @event.comments.build(comment_params.merge(member: current_user.member))
 
     if @comment.save
-      redirect_to edit_event_attendance_path(@event, anchor: "comments"), notice: t(".success", model: Comment.model_name.human)
+      redirect_to edit_event_attendance_path(@event, anchor: "comments")
     else
       redirect_to edit_event_attendance_path(@event), alert: @comment.errors.full_messages.to_sentence
     end

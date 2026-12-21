@@ -160,8 +160,6 @@ ja:
       default: "デフォルトにする"
 
   comments:
-    create:
-      success: "%{model}を投稿しました"
     board:
       after_party_only: "アフターのみ"
       empty: "まだコメントはありません"
